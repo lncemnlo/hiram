@@ -1,0 +1,55 @@
+/* Hiram design tokens: calm "property office" blue, readable on both themes. */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --ink: #1b2330;
+  --muted: #5a6474;
+  --line: #e2e6ec;
+  --line-strong: #c9d0da;
+  --accent: #2456a6;
+  --on-accent: #ffffff;
+  --ok: #1d7044;
+  --ok-soft: #e2f3e9;
+  --warn: #8a5300;
+  --warn-soft: #fbeed6;
+  --danger: #b42318;
+  --mono: 'Cascadia Mono', Consolas, ui-monospace, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12161d;
+    --surface: #1a2029;
+    --ink: #e6eaf0;
+    --muted: #9aa4b2;
+    --line: #2a323e;
+    --line-strong: #3a4452;
+    --accent: #7fa8ee;
+    --on-accent: #0d1420;
+    --ok: #7fd3a0;
+    --ok-soft: #173326;
+    --warn: #f0c26b;
+    --warn-soft: #3a2c12;
+    --danger: #ff8f84;
+    color-scheme: dark;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+}
+body {
+  font-family:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    Roboto,
+    sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+}

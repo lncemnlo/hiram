@@ -1,0 +1,22 @@
+# Secrets: never commit real environment files
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+
+# .NET build output
+bin/
+obj/
+TestResults/
+*.user
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+coverage/
+
+# Editors and OS
+.vs/
+.DS_Store
+Thumbs.db

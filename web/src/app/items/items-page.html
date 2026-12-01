@@ -1,0 +1,161 @@
+<section class="layout">
+  <form
+    class="card add"
+    [formGroup]="form"
+    (ngSubmit)="submit()"
+    novalidate
+    aria-labelledby="add-title"
+  >
+    <h2 id="add-title">Add an item</h2>
+
+    <div class="field">
+      <label for="assetTag">Asset tag</label>
+      <input
+        id="assetTag"
+        formControlName="assetTag"
+        placeholder="PROJ-001"
+        autocomplete="off"
+        [attr.aria-invalid]="!!error('assetTag')"
+        aria-describedby="assetTag-msg"
+      />
+      <p id="assetTag-msg" class="msg" [class.err]="error('assetTag')">
+        {{ error('assetTag') || 'The code on the item’s sticker. Saved in capitals.' }}
+      </p>
+    </div>
+
+    <div class="field">
+      <label for="name">Name</label>
+      <input
+        id="name"
+        formControlName="name"
+        placeholder="Epson projector"
+        [attr.aria-invalid]="!!error('name')"
+        aria-describedby="name-msg"
+      />
+      @if (error('name')) {
+        <p id="name-msg" class="msg err">{{ error('name') }}</p>
+      }
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label for="category">Category</label>
+        <input
+          id="category"
+          formControlName="category"
+          placeholder="Projectors"
+          list="category-list"
+          [attr.aria-invalid]="!!error('category')"
+          aria-describedby="category-msg"
+        />
+        <datalist id="category-list">
+          <option value="Projectors"></option>
+          <option value="Laptops"></option>
+          <option value="Audio"></option>
+          <option value="Cameras"></option>
+          <option value="Cables and adapters"></option>
+        </datalist>
+        @if (error('category')) {
+          <p id="category-msg" class="msg err">{{ error('category') }}</p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="condition">Condition</label>
+        <select id="condition" formControlName="condition">
+          @for (c of conditions; track c[0]) {
+            <option [value]="c[0]">{{ c[1] }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="notes">Notes <span class="optional">(optional)</span></label>
+      <textarea
+        id="notes"
+        formControlName="notes"
+        rows="2"
+        maxlength="500"
+        placeholder="Where it's kept, missing parts…"
+      ></textarea>
+    </div>
+
+    @if (formError()) {
+      <p class="msg err" role="alert">{{ formError() }}</p>
+    }
+    <p class="msg ok" aria-live="polite">{{ lastAdded() }}</p>
+
+    <button type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Add item' }}</button>
+  </form>
+
+  <div class="list">
+    <div class="list-head">
+      <h2>
+        Items <span class="count">{{ items().length }}</span>
+      </h2>
+      <label class="search">
+        <span class="visually-hidden">Search items</span>
+        <input
+          type="search"
+          placeholder="Search name, tag or category"
+          [value]="search()"
+          (input)="onSearch($any($event.target).value)"
+        />
+      </label>
+    </div>
+
+    @if (loadError()) {
+      <p class="msg err" role="alert">
+        {{ loadError() }} <button type="button" class="link" (click)="load()">Retry</button>
+      </p>
+    } @else if (loading() && items().length === 0) {
+      <p class="muted">Loading items…</p>
+    } @else if (items().length === 0) {
+      <div class="empty">
+        <p>
+          <strong>{{ search() ? 'No items match.' : 'No items yet.' }}</strong>
+        </p>
+        <p class="muted">
+          {{
+            search()
+              ? 'Try another word.'
+              : 'Add your first projector, laptop or speaker using the form.'
+          }}
+        </p>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Tag</th>
+              <th scope="col">Item</th>
+              <th scope="col">Category</th>
+              <th scope="col">Condition</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of items(); track item.id) {
+              <tr>
+                <td class="tag">{{ item.assetTag }}</td>
+                <td>
+                  {{ item.name }}
+                  @if (item.notes) {
+                    <span class="notes">{{ item.notes }}</span>
+                  }
+                </td>
+                <td>{{ item.category }}</td>
+                <td>
+                  <span class="chip" [attr.data-condition]="item.condition">{{
+                    conditionLabel(item.condition)
+                  }}</span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</section>

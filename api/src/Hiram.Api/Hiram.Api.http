@@ -1,0 +1,17 @@
+@Hiram.Api_HostAddress = http://localhost:5284
+
+GET {{Hiram.Api_HostAddress}}/api/items?search=projector
+Accept: application/json
+
+###
+
+POST {{Hiram.Api_HostAddress}}/api/items
+Content-Type: application/json
+
+{
+  "assetTag": "PROJ-002",
+  "name": "BenQ projector",
+  "category": "Projectors",
+  "condition": "Good",
+  "notes": "AVR cabinet"
+}
