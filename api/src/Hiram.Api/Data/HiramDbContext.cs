@@ -7,6 +7,8 @@ public class HiramDbContext(DbContextOptions<HiramDbContext> options) : DbContex
 {
     public DbSet<Item> Items => Set<Item>();
 
+    public DbSet<Borrower> Borrowers => Set<Borrower>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Item>(item =>
@@ -26,6 +28,21 @@ public class HiramDbContext(DbContextOptions<HiramDbContext> options) : DbContex
                 t.HasCheckConstraint(
                     "ck_items_condition",
                     "[Condition] IN ('Good', 'NeedsRepair', 'Retired')");
+            });
+        });
+
+        modelBuilder.Entity<Borrower>(borrower =>
+        {
+            borrower.ToTable("borrowers");
+            borrower.Property(b => b.Name).HasMaxLength(Borrower.NameMaxLength);
+            borrower.Property(b => b.Department).HasMaxLength(Borrower.DepartmentMaxLength);
+            borrower.Property(b => b.Contact).HasMaxLength(Borrower.ContactMaxLength);
+            // Two people can share a name, so names aren't unique; the list shows the department too.
+            borrower.HasIndex(b => b.Name);
+            borrower.ToTable(t =>
+            {
+                t.HasCheckConstraint("ck_borrowers_name_not_blank", "LEN(LTRIM(RTRIM([Name]))) > 0");
+                t.HasCheckConstraint("ck_borrowers_department_not_blank", "LEN(LTRIM(RTRIM([Department]))) > 0");
             });
         });
     }
