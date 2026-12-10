@@ -120,6 +120,71 @@ namespace Hiram.Api.Data.Migrations
                             t.HasCheckConstraint("ck_items_name_not_blank", "LEN(LTRIM(RTRIM([Name]))) > 0");
                         });
                 });
+
+            modelBuilder.Entity("Hiram.Api.Domain.Loan", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BorrowerId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CheckedOutAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DueAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ReturnNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("ReturnedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BorrowerId");
+
+                    b.HasIndex("DueAt");
+
+                    b.HasIndex("ItemId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_loans_one_open_per_item")
+                        .HasFilter("[ReturnedAt] IS NULL");
+
+                    b.ToTable("loans", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_loans_due_after_checkout", "[DueAt] > [CheckedOutAt]");
+
+                            t.HasCheckConstraint("ck_loans_returned_after_checkout", "[ReturnedAt] IS NULL OR [ReturnedAt] >= [CheckedOutAt]");
+                        });
+                });
+
+            modelBuilder.Entity("Hiram.Api.Domain.Loan", b =>
+                {
+                    b.HasOne("Hiram.Api.Domain.Borrower", "Borrower")
+                        .WithMany()
+                        .HasForeignKey("BorrowerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Hiram.Api.Domain.Item", "Item")
+                        .WithMany()
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Borrower");
+
+                    b.Navigation("Item");
+                });
 #pragma warning restore 612, 618
         }
     }
