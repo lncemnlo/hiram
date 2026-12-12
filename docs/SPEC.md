@@ -86,6 +86,7 @@ loans      id, item_id → items, borrower_id → borrowers,
 | POST | `/api/loans` | Check out | M1 |
 | POST | `/api/loans/{id}/return` | Return | M1 |
 | GET | `/api/loans?overdue=true` | Overdue list | M1 |
+| GET | `/api/items/{id}/loans` | Item history, newest first | M1 |
 | GET | `/api/dashboard` | Counts | M1 |
 
 ## 9. Milestones

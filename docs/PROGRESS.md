@@ -1,13 +1,13 @@
 # Hiram — Progress
 
-Last updated: 2026-12-10
+Last updated: 2026-12-12
 
 ## Milestones
 
 | # | Milestone | Status | Done on | Notes |
 |---|---|---|---|---|
 | M0 | Foundations | Done | 2026-12-01 | ASP.NET Core 10 Web API with EF Core 10 and SQL Server; `items` table and first migration (unique asset tag, check constraints); list, search, get and add items with problem-details errors; Angular 22 app with the items list and add form, showing the API's field messages. 10 API integration tests run against a real SQL Server database; 6 Angular tests (Vitest). CI for both. Checked in the browser: add item, duplicate tag refused, phone width. |
-| M1 | Loans | In progress | | Borrowers API done (2026-12-05): `borrowers` table and migration (name and department can't be blank, enforced by SQL Server too); list sorted by name with search and archived filter, get, add. 8 new integration tests (18 in all). Loans API done (2026-12-10): `loans` table and migration (one open loan per item enforced by a filtered unique index; due after check-out by a check constraint); check out (good-condition, unarchived items only; due date within 90 days), return with an optional condition note (not twice), list with `overdue`, `open`, `itemId` and `borrowerId` filters (overdue sorted most overdue first). Conflict messages say who has the item and when it's due, in Philippine time. 14 new tests (32 in all), including 3 unit tests for the loan rules. Still to do: dashboard counts, the Angular screens. |
+| M1 | Loans | In progress | | Borrowers API done (2026-12-05): `borrowers` table and migration (name and department can't be blank, enforced by SQL Server too); list sorted by name with search and archived filter, get, add. 8 new integration tests (18 in all). Loans API done (2026-12-10): `loans` table and migration (one open loan per item enforced by a filtered unique index; due after check-out by a check constraint); check out (good-condition, unarchived items only; due date within 90 days), return with an optional condition note (not twice), list with `overdue`, `open`, `itemId` and `borrowerId` filters (overdue sorted most overdue first). Conflict messages say who has the item and when it's due, in Philippine time. 14 new tests (32 in all), including 3 unit tests for the loan rules. Item history and dashboard API done (2026-12-12): `GET /api/items/{id}/loans` and `GET /api/dashboard` (available, out, overdue). 4 new tests (36 in all). Still to do: the Angular screens. |
 | M2 | Sign-in | Pending | | |
 | M3 | Polish and release | Pending | | |
 

@@ -41,6 +41,25 @@ public class ItemsController(HiramDbContext db, TimeProvider clock) : Controller
             : ItemResponse.From(item);
     }
 
+    /// <summary>Every loan of one item, newest first (F6). Archived items keep their history.</summary>
+    [HttpGet("{id:int}/loans")]
+    public async Task<ActionResult<IReadOnlyList<LoanResponse>>> History(int id, CancellationToken ct)
+    {
+        if (!await db.Items.AnyAsync(i => i.Id == id, ct))
+        {
+            return Problem(statusCode: StatusCodes.Status404NotFound, title: "Item not found", detail: "It may have been removed.");
+        }
+        var now = clock.GetUtcNow().UtcDateTime;
+        var loans = await db.Loans.AsNoTracking()
+            .Include(l => l.Item)
+            .Include(l => l.Borrower)
+            .Where(l => l.ItemId == id)
+            .OrderByDescending(l => l.CheckedOutAt)
+            .ThenByDescending(l => l.Id)
+            .ToListAsync(ct);
+        return loans.Select(l => LoanResponse.From(l, now)).ToList();
+    }
+
     [HttpPost]
     public async Task<ActionResult<ItemResponse>> Create(CreateItemRequest request, CancellationToken ct)
     {
