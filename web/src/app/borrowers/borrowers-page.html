@@ -1,0 +1,131 @@
+<section class="layout">
+  <form
+    class="card add"
+    [formGroup]="form"
+    (ngSubmit)="submit()"
+    novalidate
+    aria-labelledby="add-title"
+  >
+    <h2 id="add-title">Add a borrower</h2>
+
+    <div class="field">
+      <label for="name">Name</label>
+      <input
+        id="name"
+        formControlName="name"
+        placeholder="Maria Santos"
+        maxlength="80"
+        autocomplete="off"
+        [attr.aria-invalid]="!!error('name')"
+        [attr.aria-describedby]="error('name') ? 'name-msg' : null"
+      />
+      @if (error('name')) {
+        <p id="name-msg" class="msg err">{{ error('name') }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="department">Department</label>
+      <input
+        id="department"
+        formControlName="department"
+        placeholder="Science"
+        maxlength="60"
+        autocomplete="off"
+        [attr.aria-invalid]="!!error('department')"
+        [attr.aria-describedby]="error('department') ? 'department-msg' : null"
+      />
+      @if (error('department')) {
+        <p id="department-msg" class="msg err">{{ error('department') }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="contact">Contact <span class="optional">(optional)</span></label>
+      <input
+        id="contact"
+        formControlName="contact"
+        placeholder="Phone number or email"
+        maxlength="80"
+        autocomplete="off"
+        [attr.aria-invalid]="!!error('contact')"
+        aria-describedby="contact-msg"
+      />
+      <p id="contact-msg" class="msg" [class.err]="error('contact')">
+        {{ error('contact') || 'For following up when something is overdue.' }}
+      </p>
+    </div>
+
+    @if (formError()) {
+      <p class="msg err" role="alert">{{ formError() }}</p>
+    }
+    <p class="msg ok" aria-live="polite">{{ lastAdded() }}</p>
+
+    <button type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Add borrower' }}</button>
+  </form>
+
+  <div class="list">
+    <div class="list-head">
+      <h2>
+        Borrowers <span class="count">{{ borrowers().length }}</span>
+      </h2>
+      <label class="search">
+        <span class="visually-hidden">Search borrowers</span>
+        <input
+          type="search"
+          placeholder="Search name or department"
+          [value]="search()"
+          (input)="onSearch($any($event.target).value)"
+        />
+      </label>
+    </div>
+
+    @if (loadError()) {
+      <p class="msg err" role="alert">
+        {{ loadError() }} <button type="button" class="link" (click)="load()">Retry</button>
+      </p>
+    } @else if (loading() && borrowers().length === 0) {
+      <p class="muted">Loading borrowers…</p>
+    } @else if (borrowers().length === 0) {
+      <div class="empty">
+        <p>
+          <strong>{{ search() ? 'No borrowers match.' : 'No borrowers yet.' }}</strong>
+        </p>
+        <p class="muted">
+          {{
+            search()
+              ? 'Try another name or department.'
+              : 'Add the teachers or employees who borrow equipment.'
+          }}
+        </p>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Department</th>
+              <th scope="col">Contact</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (borrower of borrowers(); track borrower.id) {
+              <tr>
+                <td>{{ borrower.name }}</td>
+                <td>{{ borrower.department }}</td>
+                <td>
+                  @if (borrower.contact) {
+                    {{ borrower.contact }}
+                  } @else {
+                    <span class="muted">Not given</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</section>

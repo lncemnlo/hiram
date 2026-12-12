@@ -17,7 +17,7 @@ const FIELD_NAMES: Record<string, keyof CreateItemRequest> = {
   selector: 'app-items-page',
   imports: [ReactiveFormsModule],
   templateUrl: './items-page.html',
-  styleUrl: './items-page.css',
+  styleUrl: '../shared/list-page.css',
 })
 export class ItemsPage {
   private readonly itemsService = inject(ItemsService);
