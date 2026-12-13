@@ -140,7 +140,7 @@
               <tr>
                 <td class="tag">{{ item.assetTag }}</td>
                 <td>
-                  {{ item.name }}
+                  <a [routerLink]="['/items', item.id]">{{ item.name }}</a>
                   @if (item.notes) {
                     <span class="notes">{{ item.notes }}</span>
                   }

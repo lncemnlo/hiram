@@ -1,0 +1,81 @@
+<div class="list">
+  <p class="back"><a routerLink="/">Back to all items</a></p>
+
+  @if (notFound()) {
+    <div class="empty">
+      <p><strong>Item not found.</strong></p>
+      <p class="muted">{{ notFound() }}</p>
+    </div>
+  } @else if (loadError()) {
+    <p class="msg err" role="alert">
+      {{ loadError() }} <button type="button" class="link" (click)="load()">Retry</button>
+    </p>
+  } @else {
+    @if (item(); as item) {
+      <div>
+        <h2>{{ item.name }}</h2>
+        <p class="muted facts">
+          <span class="tag">{{ item.assetTag }}</span> · {{ item.category }} ·
+          {{ conditionLabels[item.condition] }}
+          @if (item.archived) {
+            · Archived
+          }
+        </p>
+        @if (item.notes) {
+          <p class="facts">{{ item.notes }}</p>
+        }
+      </div>
+
+      @if (loans().length === 0) {
+        <div class="empty">
+          <p><strong>Never borrowed.</strong></p>
+          <p class="muted">Each time this item goes out, it's recorded here.</p>
+        </div>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <caption>
+              Who borrowed it, newest first
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Borrower</th>
+                <th scope="col">Went out</th>
+                <th scope="col">Came back</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (loan of loans(); track loan.id) {
+                <tr>
+                  <td>
+                    {{ loan.borrowerName }}
+                    <span class="notes">{{ loan.department }}</span>
+                  </td>
+                  <td>{{ formatDateTime(loan.checkedOutAt) }}</td>
+                  <td>
+                    @if (loan.returnedAt) {
+                      {{ formatDateTime(loan.returnedAt) }}
+                      @if (returnedLate(loan)) {
+                        <span class="notes">Late, was due {{ formatDateTime(loan.dueAt) }}</span>
+                      }
+                      @if (loan.returnNote) {
+                        <span class="notes">{{ loan.returnNote }}</span>
+                      }
+                    } @else {
+                      Still out, due {{ formatDateTime(loan.dueAt) }}
+                      @if (loan.overdue) {
+                        <span class="chip overdue">Overdue</span>
+                      }
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    } @else {
+      <p class="muted">Loading history…</p>
+    }
+  }
+</div>

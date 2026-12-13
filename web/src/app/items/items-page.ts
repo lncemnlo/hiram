@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 
 import { CONDITION_LABELS, CreateItemRequest, Item, ItemCondition, Problem } from './item';
 import { ItemsService } from './items.service';
@@ -15,7 +16,7 @@ const FIELD_NAMES: Record<string, keyof CreateItemRequest> = {
 
 @Component({
   selector: 'app-items-page',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './items-page.html',
   styleUrl: '../shared/list-page.css',
 })

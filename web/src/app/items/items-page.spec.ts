@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { Item } from './item';
 import { ItemsPage } from './items-page';
@@ -40,7 +41,7 @@ describe('ItemsPage', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ItemsPage],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(ItemsPage);
@@ -57,6 +58,7 @@ describe('ItemsPage', () => {
     expect(row.textContent).toContain('PROJ-001');
     expect(row.textContent).toContain('Epson projector');
     expect(row.querySelector('.chip')?.textContent?.trim()).toBe('Needs repair');
+    expect(row.querySelector('a')?.getAttribute('href')).toBe('/items/1');
   });
 
   it('shows an empty state when there are no items', async () => {
