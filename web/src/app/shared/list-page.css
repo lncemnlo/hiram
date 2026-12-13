@@ -54,7 +54,8 @@ textarea {
   color: var(--ink);
   min-width: 0;
 }
-input[aria-invalid='true'] {
+input[aria-invalid='true'],
+select[aria-invalid='true'] {
   border-color: var(--danger);
 }
 input:focus-visible,
@@ -93,6 +94,35 @@ button[type='submit'] {
 button[disabled] {
   opacity: 0.6;
   cursor: progress;
+}
+.secondary {
+  font: inherit;
+  font-weight: 600;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+h2:focus {
+  outline: none;
+}
+.actions {
+  text-align: right;
+}
+.return-row form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.return-row label,
+.return-row .msg {
+  flex-basis: 100%;
+}
+.return-row input {
+  flex: 1 1 200px;
 }
 .link {
   background: none;
@@ -185,6 +215,11 @@ tbody tr:last-child td {
 .chip[data-condition='Retired'] {
   background: var(--line);
   color: var(--muted);
+}
+
+.chip.overdue {
+  background: var(--warn-soft);
+  color: var(--danger);
 }
 
 .empty {

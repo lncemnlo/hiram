@@ -1,0 +1,165 @@
+<section class="layout">
+  <form
+    class="card add"
+    [formGroup]="form"
+    (ngSubmit)="checkOut()"
+    novalidate
+    aria-labelledby="checkout-title"
+  >
+    <h2 id="checkout-title">Check out an item</h2>
+
+    <div class="field">
+      <label for="itemId">Item</label>
+      <select
+        id="itemId"
+        formControlName="itemId"
+        [attr.aria-invalid]="!!error('itemId')"
+        aria-describedby="itemId-msg"
+      >
+        <option value="">Choose an item</option>
+        @for (item of availableItems(); track item.id) {
+          <option [value]="item.id">{{ item.name }} ({{ item.assetTag }})</option>
+        }
+      </select>
+      <p id="itemId-msg" class="msg" [class.err]="error('itemId')">
+        {{ error('itemId') || 'Only items that are in and in good condition.' }}
+      </p>
+    </div>
+
+    <div class="field">
+      <label for="borrowerId">Borrower</label>
+      <select
+        id="borrowerId"
+        formControlName="borrowerId"
+        [attr.aria-invalid]="!!error('borrowerId')"
+        [attr.aria-describedby]="error('borrowerId') ? 'borrowerId-msg' : null"
+      >
+        <option value="">Choose a borrower</option>
+        @for (borrower of borrowers(); track borrower.id) {
+          <option [value]="borrower.id">{{ borrower.name }} ({{ borrower.department }})</option>
+        }
+      </select>
+      @if (error('borrowerId')) {
+        <p id="borrowerId-msg" class="msg err">{{ error('borrowerId') }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="dueDay">Due back on</label>
+      <input
+        id="dueDay"
+        type="date"
+        formControlName="dueDay"
+        [min]="dueDays().min"
+        [max]="dueDays().max"
+        [attr.aria-invalid]="!!error('dueDay')"
+        aria-describedby="dueDay-msg"
+      />
+      <p id="dueDay-msg" class="msg" [class.err]="error('dueDay')">
+        {{ error('dueDay') || 'By 5:00 PM that day, up to 90 days from now.' }}
+      </p>
+    </div>
+
+    @if (formError()) {
+      <p class="msg err" role="alert">{{ formError() }}</p>
+    }
+    <button type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Check out' }}</button>
+  </form>
+
+  <div class="list">
+    <div class="list-head">
+      <h2 #listHeading tabindex="-1">
+        Out now <span class="count">{{ loans().length }}</span>
+      </h2>
+    </div>
+    <p class="msg ok" role="status">{{ message() }}</p>
+
+    @if (loadError()) {
+      <p class="msg err" role="alert">
+        {{ loadError() }} <button type="button" class="link" (click)="load()">Retry</button>
+      </p>
+    } @else if (loading() && loans().length === 0) {
+      <p class="muted">Loading loans…</p>
+    } @else if (loans().length === 0) {
+      <div class="empty">
+        <p><strong>Everything is in.</strong></p>
+        <p class="muted">Items you check out show here until they come back.</p>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Item</th>
+              <th scope="col">Borrower</th>
+              <th scope="col">Due</th>
+              <th scope="col"><span class="visually-hidden">Return</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (loan of loans(); track loan.id) {
+              <tr>
+                <td>
+                  {{ loan.itemName }}
+                  <span class="notes tag">{{ loan.assetTag }}</span>
+                </td>
+                <td>
+                  {{ loan.borrowerName }}
+                  <span class="notes">{{ loan.department }}</span>
+                </td>
+                <td>
+                  {{ formatDateTime(loan.dueAt) }}
+                  @if (loan.overdue) {
+                    <span class="chip overdue">Overdue</span>
+                  }
+                </td>
+                <td class="actions">
+                  @if (returningId() !== loan.id) {
+                    <button
+                      type="button"
+                      class="secondary"
+                      [attr.aria-label]="'Return ' + loan.assetTag"
+                      (click)="startReturn(loan)"
+                    >
+                      Return
+                    </button>
+                  }
+                </td>
+              </tr>
+              @if (returningId() === loan.id) {
+                <tr class="return-row">
+                  <td colspan="4">
+                    <form (submit)="$event.preventDefault(); confirmReturn(loan)">
+                      <label [for]="'note-' + loan.id">
+                        How did {{ loan.assetTag }} come back?
+                        <span class="optional">(optional)</span>
+                      </label>
+                      <input
+                        #note
+                        [id]="'note-' + loan.id"
+                        [formControl]="returnNote"
+                        maxlength="500"
+                        autocomplete="off"
+                        placeholder="Remote missing, lens scratched…"
+                        (keydown.escape)="cancelReturn()"
+                      />
+                      <button type="submit" [disabled]="saving()">
+                        {{ saving() ? 'Saving…' : 'Record return' }}
+                      </button>
+                      <button type="button" class="secondary" (click)="cancelReturn()">
+                        Cancel
+                      </button>
+                      @if (returnError()) {
+                        <p class="msg err" role="alert">{{ returnError() }}</p>
+                      }
+                    </form>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</section>
