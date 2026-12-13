@@ -13,6 +13,13 @@ export interface Loan {
   overdue: boolean;
 }
 
+/** Overdue loans are also counted in `out`: the item is still out. */
+export interface Dashboard {
+  available: number;
+  out: number;
+  overdue: number;
+}
+
 export interface CheckOutRequest {
   itemId: number;
   borrowerId: number;

@@ -2,11 +2,15 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { CheckOutRequest, Loan } from './loan';
+import { CheckOutRequest, Dashboard, Loan } from './loan';
 
 @Injectable({ providedIn: 'root' })
 export class LoansService {
   private readonly http = inject(HttpClient);
+
+  dashboard(): Observable<Dashboard> {
+    return this.http.get<Dashboard>('/api/dashboard');
+  }
 
   /** Every loan still out. */
   open(): Observable<Loan[]> {

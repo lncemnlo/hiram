@@ -8,7 +8,7 @@ import { BorrowersService } from '../borrowers/borrowers.service';
 import { Item, Problem } from '../items/item';
 import { ItemsService } from '../items/items.service';
 import { dueAt, dueDayRange, formatDateTime } from '../shared/dates';
-import { Loan } from './loan';
+import { Dashboard, Loan } from './loan';
 import { LoansService } from './loans.service';
 
 type Field = 'itemId' | 'borrowerId' | 'dueDay';
@@ -37,6 +37,11 @@ export class LoansPage {
   protected readonly dueDays = signal(dueDayRange(new Date()));
 
   protected readonly loans = signal<Loan[]>([]);
+  protected readonly counts = signal<Dashboard | null>(null);
+  protected readonly onlyOverdue = signal(false);
+  protected readonly shownLoans = computed(() =>
+    this.onlyOverdue() ? this.loans().filter((loan) => loan.overdue) : this.loans(),
+  );
   protected readonly borrowers = signal<Borrower[]>([]);
   private readonly items = signal<Item[]>([]);
   protected readonly loading = signal(true);
@@ -81,11 +86,13 @@ export class LoansPage {
     this.loadRequest = forkJoin({
       items: this.itemsService.list(),
       borrowers: this.borrowersService.list(),
+      counts: this.loansService.dashboard(),
       loans: this.loansService.open(),
     }).subscribe({
-      next: ({ items, borrowers, loans }) => {
+      next: ({ items, borrowers, counts, loans }) => {
         this.items.set(items);
         this.borrowers.set(borrowers);
+        this.counts.set(counts);
         // Due soonest first, so anything overdue is at the top.
         this.loans.set(loans.sort((a, b) => a.dueAt.localeCompare(b.dueAt)));
         this.loadError.set('');

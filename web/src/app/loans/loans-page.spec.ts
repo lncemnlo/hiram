@@ -58,6 +58,11 @@ describe('LoansPage', () => {
   async function load(items: Item[], loans: Loan[]): Promise<void> {
     http.expectOne('/api/items').flush(items);
     http.expectOne('/api/borrowers').flush([maria]);
+    http.expectOne('/api/dashboard').flush({
+      available: items.length - loans.length,
+      out: loans.length,
+      overdue: loans.filter((l) => l.overdue).length,
+    });
     http.expectOne('/api/loans?open=true').flush(loans);
     await render();
   }
@@ -111,6 +116,34 @@ describe('LoansPage', () => {
     expect(rows[0]).toContain('Overdue');
     expect(rows[1]).toContain('Maria Santos');
     expect(rows[1]).not.toContain('Overdue');
+  });
+
+  it('counts what is available, out and overdue, and updates after a return', async () => {
+    const tiles = () => [...el.querySelectorAll('.tiles dd')].map((dd) => dd.textContent);
+    await load([item(1), item(2), item(3)], [loan(1), loan(2, { overdue: true })]);
+    expect(tiles()).toEqual(['1', '2', '1']);
+
+    click('Return PROJ-002');
+    await render();
+    submit('.return-row form');
+    http.expectOne('/api/loans/2/return').flush(loan(2));
+    await load([item(1), item(2), item(3)], [loan(1)]);
+    expect(tiles()).toEqual(['2', '1', '0']);
+  });
+
+  it('can show only what is overdue', async () => {
+    await load([item(1), item(2)], [loan(1), loan(2, { overdue: true })]);
+    el.querySelector<HTMLInputElement>('.check input')!.click();
+    await render();
+    expect(el.querySelectorAll('tbody tr').length).toBe(1);
+    expect(el.querySelector('tbody tr')?.textContent).toContain('PROJ-002');
+
+    click('Return PROJ-002');
+    await render();
+    submit('.return-row form');
+    http.expectOne('/api/loans/2/return').flush(loan(2));
+    await load([item(1), item(2)], [loan(1)]);
+    expect(el.querySelector('.empty')?.textContent).toContain('Nothing is overdue.');
   });
 
   it('only offers items that can go out', async () => {
@@ -226,6 +259,7 @@ describe('LoansPage', () => {
   it('offers a retry when loading fails', async () => {
     http.expectOne('/api/items').flush([]);
     http.expectOne('/api/borrowers').flush([]);
+    http.expectOne('/api/dashboard').flush({ available: 0, out: 0, overdue: 0 });
     http.expectOne('/api/loans?open=true').flush(null, { status: 500, statusText: 'Oops' });
     await render();
     expect(el.textContent).toContain("Couldn't load loans.");

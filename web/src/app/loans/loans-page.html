@@ -1,3 +1,20 @@
+@if (counts(); as counts) {
+  <dl class="tiles">
+    <div class="card">
+      <dt>Available</dt>
+      <dd>{{ counts.available }}</dd>
+    </div>
+    <div class="card">
+      <dt>Out</dt>
+      <dd>{{ counts.out }}</dd>
+    </div>
+    <div class="card" [class.alert]="counts.overdue > 0">
+      <dt>Overdue</dt>
+      <dd>{{ counts.overdue }}</dd>
+    </div>
+  </dl>
+}
+
 <section class="layout">
   <form
     class="card add"
@@ -69,8 +86,16 @@
   <div class="list">
     <div class="list-head">
       <h2 #listHeading tabindex="-1">
-        Out now <span class="count">{{ loans().length }}</span>
+        Out now <span class="count">{{ shownLoans().length }}</span>
       </h2>
+      <label class="check">
+        <input
+          type="checkbox"
+          [checked]="onlyOverdue()"
+          (change)="onlyOverdue.set($any($event.target).checked)"
+        />
+        Only overdue
+      </label>
     </div>
     <p class="msg ok" role="status">{{ message() }}</p>
 
@@ -85,6 +110,10 @@
         <p><strong>Everything is in.</strong></p>
         <p class="muted">Items you check out show here until they come back.</p>
       </div>
+    } @else if (shownLoans().length === 0) {
+      <div class="empty">
+        <p><strong>Nothing is overdue.</strong></p>
+      </div>
     } @else {
       <div class="table-wrap">
         <table>
@@ -97,7 +126,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (loan of loans(); track loan.id) {
+            @for (loan of shownLoans(); track loan.id) {
               <tr>
                 <td>
                   {{ loan.itemName }}
